@@ -17,7 +17,3 @@ Code for **Damayanti’s Test: Diagnosing and Reducing Identity Confusion in Mul
 ## Setup
 
 Use the dependency revisions in [`patches/upstream-revisions.tsv`](patches/upstream-revisions.tsv) and apply `patches/omnigen2-refgain.patch` to the pinned OmniGen2 checkout. Obtain datasets and model weights from their original releases. Set `X_P` to the workspace containing the benchmark and backbone checkouts, then use the launchers in `experiments/` or `ablations/`. The `X_PYST`, `X_PYVB`, `X_PYB`, and `X_PYQ` variables select the Python interpreters for OmniGen2, benchmark scoring, BAGEL/UNO, and Qwen-Image-Edit.
-
-The Qwen-Image-Edit launcher uses gain 1 as the recreated Default control. Its agreement with the saved Default output was checked on one shot and was approximate.
-
-Datasets, model weights, generated images, and run logs are kept outside the release.
