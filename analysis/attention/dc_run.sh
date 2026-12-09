@@ -39,5 +39,12 @@ for X_R in dc_uni dc_plain dc_ig4; do case $X_R in
   dc_ig4)   X_C="$X_U SHOTTREE_ROUTE_GAMMA=1 SHOTTREE_IG_ALL=4.0";;
   dc_plain) X_C="$X_U SHOTTREE_ROUTE_GAMMA=1";; esac
   gen $X_R "$ALL" "$X_C SHOTTREE_ATTN_DUMP=$X_D/$X_R/attn SHOTTREE_CONTRIB=$X_CB" || continue
+  (
+    cd "$X_VB" && CUDA_VISIBLE_DEVICES="$X_GPU" flock "$X_P/checks/night/.score.lock" \
+      "$X_PY" bench_run.py --method omnigen2 --mode parallel --language en \
+      --timestamp "$X_R" --split full --metrics cids
+  ) > "$X_P/checks/$X_R.score.log" 2>&1 || { say "FAIL score $X_R"; exit 1; }
+  flock "$X_P/checks/night/.fix.lock" bash "$X_RELEASE/scripts/fix_benchmark_names.sh" \
+    >> "$X_P/checks/night/fix.log" 2>&1 || exit 1
 done
 say "DC DONE"

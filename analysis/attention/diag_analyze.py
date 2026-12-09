@@ -6,7 +6,7 @@ from pathlib import Path as _ReleasePath
 _RELEASE_ROOT = _ReleasePath(__file__).resolve().parents[2]
 _PROJECT = _release_os.environ.get("X_P", str(_RELEASE_ROOT))
 
-import os, sys, re, glob, json, gzip, csv, tempfile
+import os, sys, re, glob, json, gzip, csv, tempfile, subprocess
 import numpy as np, torch, cv2
 from PIL import Image
 P = f"{_PROJECT}"; VB_ = f"{P}/vistorybench"; OUT = f"{P}/checks/diag_out"
@@ -48,8 +48,15 @@ def emb_crop(im, box):
     with tempfile.NamedTemporaryFile(suffix=".png", delete=False) as t: pass
     im.crop(box).save(t.name); e = emb(t.name); os.remove(t.name); return e
 
+os.makedirs(OUT, exist_ok=True)
 FA, MAP = {}, {}
-fa = gzip.open(f"{OUT}/attn_rows_{RUNS[0]}.csv.gz", "wt", newline=""); fx = gzip.open(f"{OUT}/x0_rows_{RUNS[0]}.csv.gz", "wt", newline="")
+if len(RUNS) > 1:
+    for run in RUNS:
+        subprocess.run([sys.executable, __file__, run], check=True)
+    raise SystemExit(0)
+
+suffix = "" if RUNS[0] == "dg_uni" else "_" + RUNS[0]
+fa = gzip.open(f"{OUT}/attn_rows{suffix}.csv.gz", "wt", newline=""); fx = gzip.open(f"{OUT}/x0_rows{suffix}.csv.gz", "wt", newline="")
 WA = csv.writer(fa); WA.writerow(["run", "sid", "shot", "char", "k", "nfaces", "nref", "step", "pass", "block", "m0", "m1", "m2", "m3", "m4", "m5", "text", "img"])
 WX = csv.writer(fx); WX.writerow(["run", "sid", "shot", "char", "nfaces", "step", "branch", "model", "own", "other", "margin"])
 for run in RUNS:
@@ -88,5 +95,5 @@ for run in RUNS:
                         WX.writerow([run, sid, sh, c, len(fs), st, br, mm, round(own, 5), round(oth, 5), round(own - oth, 5)])
             print(f"{run} {sid} shot {sh}: {len(fs)} faces, x0 check {d:.2f}", flush=True)
 fa.close(); fx.close()
-json.dump(FA, open(f"{OUT}/faces_{RUNS[0]}.json", "w")); json.dump(MAP, open(f"{OUT}/map_{RUNS[0]}.json", "w"))
+json.dump(FA, open(f"{OUT}/faces{suffix}.json", "w")); json.dump(MAP, open(f"{OUT}/map{suffix}.json", "w"))
 print("DONE")

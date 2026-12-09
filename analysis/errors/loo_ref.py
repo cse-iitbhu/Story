@@ -75,6 +75,7 @@ for sid in sorted(d for d in os.listdir(DS) if os.path.isdir(f"{DS}/{d}")):
     print(f"story {sid}: {len(R)} realistic chars with refs, {n} held-out photos", flush=True)
 
 out = f"{_PROJECT}/checks/sup/loo_ref.csv"
+os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 print(f"\n{len(rows)} held-out reference photos, {len({(r['story'], r['char']) for r in rows})} characters, "

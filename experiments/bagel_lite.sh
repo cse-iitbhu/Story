@@ -21,7 +21,8 @@ one(){ X_TS=$1; X_CFG=$2
   say "generated $X_TS: $(find $X_VB/data/outputs/bagel/parallel/en/$X_TS -name 'shot_*.png' | wc -l) png (lite has 306)"
   ( cd $X_VB && CUDA_VISIBLE_DEVICES=$X_GPU flock $X_P/checks/night/.score.lock "$X_PYVB" bench_run.py --method bagel --mode parallel \
       --language en --timestamp $X_TS --split lite --metrics cids csd aesthetic diversity > $X_P/checks/$X_TS.score.log 2>&1 ) || { say "FAIL score $X_TS"; return 1; }
-  for d in $X_BR/2026*; do [ -e "$d/metadata.json" ] || continue
+  for d in "$X_BR"/[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]_[0-9][0-9][0-9][0-9][0-9][0-9]; do
+    [ -f "$d/metadata.json" ] || continue
     n=$("$X_PYVB" -c "import json;print(json.load(open('$d/metadata.json'))['run']['outputs_timestamp'])")
     [ "$n" = "$X_TS" ] && [ ! -e $X_BR/$X_TS ] && mv "$d" $X_BR/$X_TS; done
   [ -e $X_BR/$X_TS/summary.json ] && say "scored $X_TS -> bench_results/bagel/parallel/en/$X_TS" || say "scored $X_TS but RENAME FAILED, check $X_BR"; }

@@ -30,7 +30,10 @@ X_T="04:3,6"; X_G="dg_t${X_GPU}"; X_TD=$X_D/test$X_GPU
 gen ${X_G}_offa "$X_T" "$X_U SHOTTREE_ROUTE_GAMMA=3" || exit 1
 gen ${X_G}_offb "$X_T" "$X_U SHOTTREE_ROUTE_GAMMA=3" || exit 1
 gen ${X_G}_on   "$X_T" "$X_U SHOTTREE_ROUTE_GAMMA=3 SHOTTREE_ATTN_DUMP=$X_TD/attn SHOTTREE_X0_DUMP=$X_TD/x0 SHOTTREE_ATTN_FULL=4,12:20,30" || exit 1
-read X_NN X_NOISE <<< "$(meandiff ${X_G}_offb ${X_G}_offa)"; read X_N1 X_M1 <<< "$(meandiff ${X_G}_on ${X_G}_offa)"; read X_N2 X_M2 <<< "$(meandiff ${X_G}_offa rt_uni)"
+read X_NN X_NOISE <<< "$(meandiff ${X_G}_offb ${X_G}_offa)"; read X_N1 X_M1 <<< "$(meandiff ${X_G}_on ${X_G}_offa)"; X_M2=unavailable
+if [[ -d "$X_OUT/rt_uni" ]]; then
+  read X_N2 X_M2 <<< "$(meandiff ${X_G}_offa rt_uni)"
+fi
 read X_NA X_NF X_NB X_NST <<< "$($X_PY -c "
 import torch,glob; f=glob.glob('$X_TD/attn/*.pt'); b=[torch.load(x) for x in f]
 print(len(f), sum('full' in x for x in b), len(b[0]['blocks']), max(x['meta']['step'] for x in b)+1)" 2>/dev/null)"
@@ -39,6 +42,7 @@ $X_PY -c "import sys; n,m,f,na,nst=float('$X_NOISE'),float('$X_M1'),int('${X_NF:
   || { say "GATE FAILED: no capture runs launched"; exit 1; }
 X_FB="$((X_NB/8)),$((3*X_NB/8)),$((5*X_NB/8)),$((7*X_NB/8)):$((X_NST/10)),$((3*X_NST/10)),$((5*X_NST/10)),$((7*X_NST/10)),$((9*X_NST/10))"
 say "gate passed; full maps at $X_FB"
+X_RUNS=${X_RUNS:-"dg_plain dg_ig4 dg_uni"}
 for X_R in $X_RUNS; do case $X_R in
   dg_uni)   X_C="$X_U SHOTTREE_ROUTE_GAMMA=3";;
   dg_ig4)   X_C="$X_U SHOTTREE_ROUTE_GAMMA=1 SHOTTREE_IG_ALL=4.0";;

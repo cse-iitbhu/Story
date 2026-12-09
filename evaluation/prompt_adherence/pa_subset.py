@@ -46,6 +46,7 @@ with ThreadPoolExecutor(8) as ex:
     res = list(ex.map(lambda j: (*j[:5], score(j[4], j[5], j[6])), jobs))
 out = f"{_PROJECT}/checks/pa/pa_{os.environ.get('PA_TAG', '_'.join(stories))}.json"
 assert not os.path.exists(out), f"refusing to overwrite {out}: set a new PA_TAG"
+os.makedirs(os.path.dirname(out), exist_ok=True)
 json.dump(res, open(out, "w")); print("saved", out)
 R = {}
 for run, sid, k, n, dim, s in res: R.setdefault(run, {})[(sid, k, n, dim)] = s

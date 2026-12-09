@@ -77,6 +77,7 @@ for sid in sids:
         if rec: rows.append(rec); kept += 1
     print(f"story {sid}: {len(R)} realistic chars with refs, {kept} faces kept", flush=True)
 out = f"{_PROJECT}/checks/leak/{tag}.csv"
+os.makedirs(os.path.dirname(out), exist_ok=True)
 with open(out, "w", newline="") as fh:
     w = csv.DictWriter(fh, fieldnames=list(rows[0].keys())); w.writeheader(); w.writerows(rows)
 print(f"\n{len(rows)} faces (same faces in every run) -> {out}")
