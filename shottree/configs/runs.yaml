@@ -1,60 +1,5 @@
-# Every run in the paper. The key is the ViStoryBench "mode" (output folder name).
-# topology fields map onto shottree.graph.TopologyConfig.
-# max_depth: null = unlimited. ShotTree's depth cap and link gate are chosen on the dev
-# split (Table 8, tables/tab8_depth_selection.py) from depth {1, 2, 3, null} and gate
-# {none, 0.75, 1.0, 1.25}. If another setting wins, copy it into "tree" before the test runs.
+# Settings for the independently generated shots in this release.
 
-defaults:
-  kind: tree
-  max_depth: 2
-  root: central
-  weights: {characters: 1.0, scene: 1.0, time: 0.5, time_scale: 3.0}
-  second_parent_min_weight: 0.5
-  min_link_weight: null
-  link_threshold: 1.0
-  max_parents: 2
-  scene_match: 0.5
-
-omnigen2:
-  # --- topologies (Table 1) ---
-  parallel:       {kind: parallel}          # ViStoryBench protocol
-  chain:          {kind: chain}
-  star:           {kind: star}
-  random:         {kind: random}            # depth-capped random tree, same cap as ShotTree
-  tree:           {kind: tree}              # ShotTree (ours)
-  tree_sub:       {kind: tree, char_subset: true}   # ShotTree + character-subset rule
-  tree_eq:        {kind: tree, char_equal: true}    # ShotTree + exact-cast rule
-  tree_inf:       {kind: tree, max_depth: null}
-  tree2:          {kind: tree2}             # ShotTree with a second parent
-  forest:         {kind: forest, min_link_weight: 1.0}   # ShotTree with a link gate
-  # --- adapted scheduling baselines from related work (Table 1, lower block) ---
-  retrieve:       {kind: retrieve}          # most similar earlier shot (Adaptive Visual Conditioning-style)
-  recent:         {kind: recent}            # most recent shot sharing character + setting (CustFilmer-style)
-  dag:            {kind: dag}               # thresholded top-2 dependency DAG (ViMax-style)
-  entity:         {kind: entity}            # entity source shots first (GroundShot-style)
-  elect:          {kind: elect}             # anchors elected from the parallel drafts (ELECT-style)
-  # --- depth (dev selection + Table 4) ---
-  tree_d1:        {kind: tree, max_depth: 1}
-  tree_d3:        {kind: tree, max_depth: 3}
-  forest_g075:    {kind: forest, min_link_weight: 0.75}
-  forest_g125:    {kind: forest, min_link_weight: 1.25}
-  # --- ablations (Table 4) ---
-  tree_rootfirst: {root: first}
-  tree_wchar:     {weights: {characters: 1.0, scene: 0.0, time: 0.0}}
-  tree_wscene:    {weights: {characters: 0.0, scene: 1.0, time: 0.0}}
-  tree_wtime:     {weights: {characters: 0.0, scene: 0.0, time: 1.0}}
-  # --- seeds for Table 7 use parallel/chain/tree with timestamps seed1, seed2
-
-uno:
-  uno_tree_sub:   {kind: tree, char_subset: true}    # = omnigen2 tree_sub (Select)
-  uno_parallel:   {kind: parallel}
-  uno_chain:      {kind: chain}
-  uno_star:       {kind: star}
-  uno_tree:       {kind: tree}
-  uno_entity:     {kind: entity}
-
-# How parent images are given to the generator (same for every non-parallel run,
-# so only the topology changes between rows).
 conditioning:
   omnigen2_suffix_no_parent: "The pictures are reference images of the characters"   # ViStoryBench server, verbatim
   omnigen2_suffix_parent: "The first pictures are reference images of the characters, and the last picture is an earlier shot of the same story. Use it only as a reference for how the characters and the place look. Do not copy its composition, pose or camera; draw the new scene described above."
@@ -89,9 +34,3 @@ protocol:
 splits:
   dev: ["02", "03", "04", "05", "06"]
   lite: ["01", "08", "09", "15", "17", "19", "24", "27", "28", "29", "32", "41", "52", "53", "55", "57", "60", "64", "68", "79"]
-
-extra_metrics:
-  dino_model: facebook/dinov2-base
-  same_scene_threshold: 0.5    # TF-IDF cosine of setting descriptions
-  diff_scene_threshold: 0.1
-  duplicate_threshold: 0.95    # DINOv2 cosine above which two shots count as near-duplicates

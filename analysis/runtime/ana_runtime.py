@@ -5,7 +5,7 @@ _RELEASE_ROOT = _ReleasePath(__file__).resolve().parents[2]
 _PROJECT = _release_os.environ.get("X_P", str(_RELEASE_ROOT))
 
 import glob, json, os, numpy as np, pandas as pd
-rng = np.random.default_rng(0); LG = f"{_PROJECT}/shottree/runs/logs/omnigen2/parallel"; M = f"{_PROJECT}/checks/mht/out"
+rng = np.random.default_rng(0); LG = os.environ.get("REFGAIN_OMNIGEN2_LOGS", str(_RELEASE_ROOT / "shottree/runs/logs/omnigen2/parallel")); M = f"{_PROJECT}/checks/mht/out"
 def load(files, key):
     out = {}
     for f in files:

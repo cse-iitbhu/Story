@@ -1,6 +1,6 @@
 """Who-is-who with three face models (ArcFace, AdaFace, FaceNet) and a 2-of-3 vote. CPU only.
 usage: leak3.py <stories|all> <out_tag> <mid_results_dir>...   (first dir = baseline)
-Same faces as leak.py: the benchmark's per-character crops, largest face per crop (insightface detection),
+Uses the largest InsightFace detection in each benchmark-provided character crop,
 kept only if present in every run. Each face is aligned once from its five landmarks and embedded by all three models."""
 import os as _release_os
 from pathlib import Path as _ReleasePath

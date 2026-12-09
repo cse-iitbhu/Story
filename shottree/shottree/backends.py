@@ -39,10 +39,6 @@ class OmniGen2Backend:
             else:
                 self.pipe = pipe.to("cuda")
         self.proto, self.cond = proto, cond
-        from shottree import drg as _drg
-        _drg.install(self.pipe)
-        from shottree import pdc as _pdc
-        _pdc.install(self.pipe)
 
     def __call__(self, prompt: str, ref_paths: List[str], parent_paths: List[str], seed: int) -> Tuple[Image.Image, dict]:
         import torch
@@ -69,15 +65,6 @@ class OmniGen2Backend:
             ig = float(_os.environ["SHOTTREE_IG_ALL"])
         elif parent_paths and _os.environ.get("SHOTTREE_IG_PARENT"):
             ig = float(_os.environ["SHOTTREE_IG_PARENT"])
-        drg_ctx = os.environ.get("SHOTTREE_DRG_CTX") or c.get("drg_ctx")
-        if drg_ctx and parent_paths:
-            ig = p["image_guidance_scale"]                  # character references keep full guidance
-            self.pipe._drg = (len(ref_paths), float(drg_ctx))
-            self.pipe._ctx_tau = float(os.environ.get("SHOTTREE_CTX_TAU", "0"))
-        else:
-            self.pipe._drg = None
-        pdc_on = os.environ.get("SHOTTREE_PDC") == "1" and bool(parent_paths)
-        self.pipe.transformer.rope_embedder._ctx_start = len(ref_paths) if pdc_on else None
         gen = torch.Generator(device="cuda").manual_seed(int(seed))
         torch.cuda.synchronize()
         t0 = time.time()
@@ -88,7 +75,7 @@ class OmniGen2Backend:
                         negative_prompt=p["negative_prompt"], num_images_per_prompt=1, generator=gen,
                         output_type="pil")
         torch.cuda.synchronize()
-        stats = {"seconds": time.time() - t0, "n_images_in": len(imgs), "n_parents_used": len(parent_paths), "pdc": pdc_on, "image_guidance": ig, "drg_ctx": (float(drg_ctx) if drg_ctx and parent_paths else None),
+        stats = {"seconds": time.time() - t0, "n_images_in": len(imgs), "n_parents_used": len(parent_paths), "pdc": False, "image_guidance": ig, "drg_ctx": None,
                  "peak_mem_gb": torch.cuda.max_memory_allocated() / 1024 ** 3}
         return out.images[0], stats
 
