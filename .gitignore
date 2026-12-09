@@ -1,0 +1,25 @@
+# Local upstream checkouts and experiment artifacts
+/vistorybench/
+/OmniGen2/
+/Bagel/
+/UNO/
+/MultiHuman-Testbench/
+/models/
+/checks/
+/diag/
+/shottree/runs/
+/shottree/results/
+
+# Local environments and caches
+__pycache__/
+*.py[cod]
+.venv/
+.env
+.env.*
+.cache/
+*.log
+*.ckpt
+*.safetensors
+*.onnx
+*.pt
+*.pth

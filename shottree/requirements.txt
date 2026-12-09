@@ -1,0 +1,10 @@
+# CPU side (plans, tables, figures, tests)
+numpy>=1.24
+pandas>=2.0
+pyyaml>=6.0
+matplotlib>=3.7
+scipy>=1.10          # Wilcoxon test in Tab. 7
+pillow>=10.0
+# GPU side (generation + DINOv2 metrics); install OmniGen2 / UNO / ViStoryBench per their own READMEs
+torch>=2.3
+transformers>=4.45

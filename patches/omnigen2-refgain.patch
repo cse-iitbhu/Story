@@ -1,0 +1,48 @@
+diff --git a/omnigen2/pipelines/omnigen2/pipeline_omnigen2.py b/omnigen2/pipelines/omnigen2/pipeline_omnigen2.py
+index eca129d..c380695 100644
+--- a/omnigen2/pipelines/omnigen2/pipeline_omnigen2.py
++++ b/omnigen2/pipelines/omnigen2/pipeline_omnigen2.py
+@@ -668,6 +668,9 @@ class OmniGen2Pipeline(DiffusionPipeline, OmniGen2LoraLoaderMixin):
+                 )
+                 text_guidance_scale = self.text_guidance_scale if self.cfg_range[0] <= i / len(timesteps) <= self.cfg_range[1] else 1.0
+                 image_guidance_scale = self.image_guidance_scale if self.cfg_range[0] <= i / len(timesteps) <= self.cfg_range[1] else 1.0
++                _igf = __import__('os').environ.get('SHOTTREE_IG_FROM')
++                if _igf is not None and i / len(timesteps) < float(_igf):
++                    image_guidance_scale = float(__import__('os').environ.get('SHOTTREE_IG_BASE', '2.0'))
+                 
+                 if text_guidance_scale > 1.0 and image_guidance_scale > 1.0:
+                     if enable_taylorseer:
+@@ -702,8 +705,23 @@ class OmniGen2Pipeline(DiffusionPipeline, OmniGen2LoraLoaderMixin):
+                         ref_image_hidden_states=None,
+                     )
+ 
++                    _os = __import__("os"); _bw = float(_os.environ.get("SHOTTREE_BIND_W", "0") or 0); _bind = None
++                    if _bw > 0 and ref_latents is not None:   # binding guidance: correct vs rotated reference assignment
++                        assert not enable_taylorseer and not self.transformer.enable_teacache, "binding guidance needs exact steps (no TaylorSeer/TeaCache)"
++                        assert isinstance(ref_latents, (list, tuple)) and all(isinstance(r, (list, tuple)) for r in ref_latents), ("unexpected ref_latents structure", type(ref_latents))
++                        if all(len(r) >= 2 for r in ref_latents):
++                            _rot = [list(r[1:]) + list(r[:1]) for r in ref_latents]
++                            model_pred_rot = self.predict(t=t, latents=latents, prompt_embeds=prompt_embeds, freqs_cis=freqs_cis,
++                                                          prompt_attention_mask=prompt_attention_mask, ref_image_hidden_states=_rot)
++                            _bind = model_pred - model_pred_rot
++                            if _os.environ.get("SHOTTREE_BIND_LOG"):
++                                with open(_os.environ["SHOTTREE_BIND_LOG"], "a") as _f:
++                                    _f.write(f"{i} {float(_bind.float().norm() / model_pred.float().norm().clamp_min(1e-12)):.4f}\n")
++                    _x0b = (i, model_pred, model_pred_ref, model_pred_uncond)
+                     model_pred = model_pred_uncond + image_guidance_scale * (model_pred_ref - model_pred_uncond) + \
+                         text_guidance_scale * (model_pred - model_pred_ref)
++                    if _bind is not None:
++                        model_pred = model_pred + _bw * _bind
+                 elif text_guidance_scale > 1.0:
+                     if enable_taylorseer:
+                         self.transformer.cache_dic = model_pred_uncond_cache_dic
+@@ -722,6 +740,9 @@ class OmniGen2Pipeline(DiffusionPipeline, OmniGen2LoraLoaderMixin):
+                     )
+                     model_pred = model_pred_uncond + text_guidance_scale * (model_pred - model_pred_uncond)
+ 
++                _xd = __import__("os").environ.get("SHOTTREE_X0_DUMP")
++                if _xd:
++                    __import__("shottree.x0dump", fromlist=["dump"]).dump(self, _xd, i, t, latents, model_pred, locals().get("_x0b"))
+                 latents = self.scheduler.step(model_pred, t, latents, return_dict=False)[0]
+ 
+                 latents = latents.to(dtype=dtype)

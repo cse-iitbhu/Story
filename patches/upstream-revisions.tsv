@@ -1,0 +1,6 @@
+directory	upstream	commit
+vistorybench	https://github.com/vistorybench/vistorybench	b44ec9108668cc2bcc8c5280886b235e9fb8bea9
+OmniGen2	https://github.com/VectorSpaceLab/OmniGen2	18e6f9d5271b517fcb32e999f10df943ae9b8f20
+Bagel	https://github.com/ByteDance-Seed/Bagel	a2fa77dd8caeefc41e6607ae0ec17408d3f4ee9f
+UNO	https://github.com/bytedance/UNO	a563432dcfb4caf98df4368facb8102bf97d376c
+MultiHuman-Testbench	https://github.com/Qualcomm-AI-research/MultiHuman-Testbench	ff9f1209a8d90d9ac42db87c7c319e8ee6a1d0db
