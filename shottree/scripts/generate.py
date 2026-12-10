@@ -132,7 +132,7 @@ def main():
                 import torch as _t
                 _r = backend.pipe._route
                 _t.save({"acc": _r["acc"].detach().float().cpu(), "hw": tuple(_r.get("hw", ())), "keys": list(refs)[: _r["acc"].shape[0]]},
-                        os.path.join(log_dir, fname(i).replace(".png", ".acc.pt")))
+                        os.path.join(log_dir, f"shot_{fid[i]:02d}.acc.pt"))
                 stats["ctx_stats"] = _r.get("ctx_stats", {})
             if os.environ.get("SHOTTREE_ROUTE") and a.backbone == "omnigen2":
                 stats["route_assigned"] = {str(k): v for k, v in (backend.pipe._route or {}).get("assigned", {}).items()}
